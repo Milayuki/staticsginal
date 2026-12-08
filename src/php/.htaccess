@@ -1,0 +1,78 @@
+# Принудительный HTTPS
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Без www
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+# Старые адреса без языка → русская версия
+Options -MultiViews
+
+# pages of news and projects: /ru/news/5, /ru/works/12
+RewriteRule ^(ru|en)/(news|works)/([0-9]+)/?$ item.php?l=$1&t=$2&id=$3 [L,QSA]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# old addresses without language -> /ru/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([a-z0-9-]+)\.html$ /ru/$1 [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/ru/$1.html -f
+RewriteRule ^([a-z0-9-]+)$ /ru/$1 [R=301,L]
+
+# clean URLs: /ru/index.html -> /ru/ ; /ru/about.html -> /ru/about
+RewriteCond %{THE_REQUEST} \s/+((?:[a-z]{2}/)?)index\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+([a-z]{2}/[a-z0-9-]+)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+# /ru/about -> serve about.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [L]
+
+# Запрет просмотра списка файлов
+Options -Indexes
+
+# Заголовки безопасности
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://yastatic.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://mc.yandex.ru https://mc.yandex.kz; connect-src 'self' https://mc.yandex.ru https://mc.yandex.kz wss://mc.yandex.ru; frame-src https://yandex.kz https://yandex.ru https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+</IfModule>
+
+AddType font/woff2 .woff2
+AddType image/webp .webp
+AddType video/mp4 .mp4
+AddType image/svg+xml .svg
+
+# Страница 404
+ErrorDocument 404 /404.html
+
+# Кэширование: страницы всегда проверяются заново, стили и скрипты с меткой версии — надолго
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(css|js|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(webp|jpg|jpeg|png|svg|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+
+# Сжатие
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml text/xml application/xml text/plain
+</IfModule>
+
+# Служебные файлы
+<FilesMatch "^(lib\.php|net\.php|item_i18n\.php|texts_i18n\.php|sitemap-static\.xml|\.user\.ini|.*\.tmp)$">
+  Require all denied
+</FilesMatch>

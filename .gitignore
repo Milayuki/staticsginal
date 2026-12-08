@@ -1,0 +1,14 @@
+# Build output
+dist/
+*.zip
+
+# Secrets: admin URL and setup code
+src/secret.json
+
+# Python
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db

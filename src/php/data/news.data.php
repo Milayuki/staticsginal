@@ -1,0 +1,2 @@
+<?php http_response_code(404); exit; ?>
+[{"id": 3, "date": "2026-01-01", "published": true, "image": "", "title_ru": "Запустили новый сайт компании", "text_ru": "Запустили новый сайт компании. Здесь собраны наши услуги, проекты и контакты. Оставить заявку можно прямо на сайте — через форму или любым удобным способом связи.", "title_en": "We launched the new company website", "text_en": "We have launched the new company website. It brings together our services, projects and contacts. You can leave a request right on the site, via the form or any convenient way to reach us."}]
